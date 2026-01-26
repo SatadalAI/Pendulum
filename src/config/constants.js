@@ -18,8 +18,8 @@ export const LEVELS = [
         throws: Infinity,
         gravity: 0,
         theme: 'space',
-        effect: 'iceMelting',
-        effectDesc: 'Ball shrinks over time'
+        effect: 'gravityToggle',
+        effectDesc: 'Gravity toggles inner/outer'
     },
     {
         id: 2,
@@ -54,8 +54,8 @@ export const LEVELS = [
         throws: 3,
         gravity: 0.6,
         theme: 'atomic',
-        effect: 'gravityToggle',
-        effectDesc: 'Gravity toggles inner/outer'
+        effect: 'iceMelting',
+        effectDesc: 'Ball shrinks over time'
     }
 ];
 

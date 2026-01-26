@@ -19,6 +19,11 @@ export class ScoreManager {
         this.consecutiveMisses = 0;
         this.powerupCharges = GAME.STARTING_POWERUP_CHARGES; // Start with 5
         this.lastHitTime = 0;
+
+        // Advanced stats
+        this.maxStreak = 0;
+        this.totalHits = 0;
+        this.gameStartTime = Date.now();
     }
 
     loadHighScore() {
@@ -41,7 +46,7 @@ export class ScoreManager {
     }
 
     setupListeners() {
-        this.eventBus.on(Events.TARGET_HIT, () => this.onTargetHit());
+        this.eventBus.on(Events.TARGET_HIT, (data) => this.onTargetHit(data));
         this.eventBus.on(Events.TARGET_MISS, () => this.onTargetMiss());
         this.eventBus.on(Events.THROW, () => this.onThrow());
         this.eventBus.on(Events.GAME_START, () => this.reset());
@@ -54,11 +59,14 @@ export class ScoreManager {
         this.emitUpdate();
     }
 
-    onTargetHit() {
+    onTargetHit(data) {
         const now = Date.now();
+        const isPerfect = data && data.isPerfect;
 
-        // Check if hit within time window for powerup charge
-        if (this.lastHitTime > 0 && (now - this.lastHitTime) <= GAME.POWERUP_TIME_WINDOW) {
+        // Check if hit within time window OR perfect hit for powerup charge
+        const isFastHit = this.lastHitTime > 0 && (now - this.lastHitTime) <= GAME.POWERUP_TIME_WINDOW;
+
+        if (isFastHit || isPerfect) {
             if (this.powerupCharges < GAME.MAX_POWERUP_CHARGES) {
                 this.powerupCharges++;
                 this.eventBus.emit(Events.POWERUP_CHARGE, { charges: this.powerupCharges });
@@ -68,7 +76,12 @@ export class ScoreManager {
         this.lastHitTime = now;
         this.streak++;
         this.levelStreak++;
+        this.totalHits++; // Track total hits
         this.consecutiveMisses = 0; // Reset misses on hit
+
+        if (this.streak > this.maxStreak) {
+            this.maxStreak = this.streak;
+        }
 
         // Reset throws for current level on hit
         if (this.currentLevelConfig && this.currentLevelConfig.throws !== Infinity) {
@@ -90,7 +103,10 @@ export class ScoreManager {
         if (this.consecutiveMisses >= GAME.MAX_CONSECUTIVE_MISSES) {
             this.eventBus.emit(Events.GAME_OVER, {
                 reason: 'misses',
-                finalStreak: this.streak
+                finalStreak: this.streak,
+                maxStreak: this.maxStreak,
+                totalHits: this.totalHits,
+                timeElapsed: this.getGameDuration()
             });
         } else {
             // Reset level streak but not total streak
@@ -141,4 +157,17 @@ export class ScoreManager {
     getThrows() { return this.throws; }
     getConsecutiveMisses() { return this.consecutiveMisses; }
     getPowerupCharges() { return this.powerupCharges; }
+
+    getGameDuration() {
+        return Date.now() - this.gameStartTime;
+    }
+
+    getStats() {
+        return {
+            streak: this.streak,
+            maxStreak: this.maxStreak,
+            totalHits: this.totalHits,
+            timeElapsed: this.getGameDuration()
+        };
+    }
 }

@@ -159,9 +159,12 @@ export class LevelManager {
         );
 
         if (dist < this.target.r + bobRadius) {
+            const isPerfect = dist < 8; // Perfect hit if very close to center
+
             this.eventBus.emit(Events.TARGET_HIT, {
                 x: this.target.x,
-                y: this.target.y
+                y: this.target.y,
+                isPerfect
             });
             this.spawnTarget();
             return true;

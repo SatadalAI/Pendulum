@@ -10,6 +10,8 @@ export class Renderer {
         this.physics = physics;
         this.eventBus = eventBus;
 
+        this.setupEventHandlers();
+
         // Layout zones (mobile-safe)
         this.topMargin = 90;    // Title + HUD
         this.bottomMargin = 130; // Button + hint
@@ -45,8 +47,22 @@ export class Renderer {
         // Particles
         this.particles = [];
 
+        // Temporary messages (e.g. Perfect!)
+        this.messages = [];
+
         this.resize();
         window.addEventListener('resize', () => this.resize());
+    }
+
+    setupEventHandlers() {
+        if (!this.eventBus) return;
+
+        this.eventBus.on('TARGET_HIT', (data) => {
+            if (data.isPerfect) {
+                this.addMessage("Perfect! +1 ⚡", data.x, data.y - 40, "#ffd700");
+                this.addParticle(data.x, data.y, "#ffd700");
+            }
+        });
     }
 
     loadBackgrounds() {
@@ -232,9 +248,13 @@ export class Renderer {
         // Draw particles
         this.drawParticles();
 
+        // Draw messages
+        this.drawMessages();
+
         ctx.restore();
 
         this.updateParticles();
+        this.updateMessages();
     }
 
     drawTarget() {
@@ -382,5 +402,51 @@ export class Renderer {
             ctx.fill();
         }
         ctx.globalAlpha = 1;
+    }
+
+    addMessage(text, x, y, color) {
+        if (!this.messages) this.messages = [];
+        this.messages.push({
+            text, x, y,
+            color,
+            life: 1.0,
+            vy: -1.5 // Float up speed
+        });
+    }
+
+    updateMessages() {
+        if (!this.messages) return;
+        for (let i = this.messages.length - 1; i >= 0; i--) {
+            const m = this.messages[i];
+            m.y += m.vy;
+            m.life -= 0.02;
+            if (m.life <= 0) {
+                this.messages.splice(i, 1);
+            }
+        }
+    }
+
+    drawMessages() {
+        if (!this.messages) return;
+        const { ctx } = this;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 16px sans-serif';
+
+        for (const m of this.messages) {
+            ctx.globalAlpha = Math.min(1, m.life);
+
+            // Text shadow/glow
+            ctx.shadowBlur = 4;
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.fillStyle = m.color;
+            ctx.fillText(m.text, m.x, m.y);
+
+            ctx.shadowBlur = 0;
+        }
+
+        ctx.restore();
     }
 }
