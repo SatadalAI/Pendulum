@@ -1,47 +1,44 @@
 # 🎯 Pendulum
 
-Physics-based mobile game - drag and flick the pendulum to hit targets!
+Physics-based mobile game - drag and flick to hit targets!
 
 ## 🎮 Play
 
 ```bash
 npx serve .
 ```
-Open http://localhost:3000
 
 ## 🕹️ Controls
 
-| Input | Action |
-|-------|--------|
-| **Drag** | Grab middle bob and aim |
-| **Flick** | Release to throw - speed = your motion |
-| **⚡ Button** | Random powerup |
+- **Drag** middle bob to aim
+- **Flick** to throw
+- **Tap pivot ⚡** for random powerup
 
 ## 📊 Levels
 
-| Lvl | Theme | Timer | Throws | Effect |
-|-----|-------|-------|--------|--------|
-| 1 | 🌌 Space | 30s | ∞ | Ice Melts |
-| 2 | ☁️ Sky | 25s | ∞ | Wind Gusts |
-| 3 | 🌿 Ground | 20s | 7 | Elasticity |
-| 4 | 🌋 Mine | 15s | 5 | Magnet Pull |
-| 5 | 🔬 Atomic | 10s | 3 | Gravity Toggle |
+| Lvl | Theme | Timer | Throws |
+|-----|-------|-------|--------|
+| 1 | 🌌 Space | 30s | ∞ |
+| 2 | ☁️ Sky | 25s | ∞ |
+| 3 | 🌿 Ground | 20s | 7 |
+| 4 | 🌋 Mine | 15s | 5 |
+| 5 | 🔬 Atomic | 10s | 3 |
 
 ## 🎯 Rules
 
-- **10 streak** → Next level
-- **3 consecutive misses** → Game Over
-- **5 minutes per level** → Themed game over
-- **Complete Level 5** → Victory!
+- **10 streak** → Level up
+- **3 misses** → Game Over
+- **5 min/level** → Timeout
 
-## ⚡ Powerups (5 starting charges)
+## ⚡ Powerups (5 starting)
 
-- 🕐 Time Freeze
-- 🧲 Target Magnet
-- 🎯 Extra Throws
-- 🐌 Slow Motion
-- ⚡ Velocity Boost
+🕐 Time Freeze | 🧲 Magnet | 🎯 Extra Throws | 🐌 Slow Mo | ⚡ Boost
 
-## 📜 License
+## � Mobile Optimized
 
-MIT
+- Responsive play area
+- Safe target spawning
+- Timer ring around button
+- Powerup at pivot
+
+MIT License

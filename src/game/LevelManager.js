@@ -84,17 +84,44 @@ export class LevelManager {
         });
     }
 
+    setBounds(bounds) {
+        this.bounds = bounds;
+    }
+
     spawnTarget() {
         const config = this.getLevelConfig();
         this.target.active = true;
 
-        const maxReach = this.physics.r1 + this.physics.r2 - 20;
-        const minReach = 100;
-        const angle = Math.random() * Math.PI * 2;
-        const dist = minReach + Math.random() * (maxReach - minReach);
+        // Calculate max reachable distance
+        const maxReach = this.physics.r1 + this.physics.r2 - 30;
+        const minReach = 60;
 
-        this.target.x = Math.sin(angle) * dist;
-        this.target.y = Math.cos(angle) * dist;
+        // Spawn within pendulum reach AND safe screen bounds
+        let attempts = 0;
+        do {
+            // Generate position within circular reach
+            const angle = Math.random() * Math.PI * 2;
+            const dist = minReach + Math.random() * (maxReach - minReach);
+
+            this.target.x = Math.sin(angle) * dist;
+            this.target.y = Math.cos(angle) * dist;
+
+            // Check if within screen bounds (if available)
+            if (this.bounds) {
+                const padding = GAME.TARGET_RADIUS + 5;
+                const inBounds = (
+                    this.target.x > this.bounds.left + padding &&
+                    this.target.x < this.bounds.right - padding &&
+                    this.target.y > padding &&
+                    this.target.y < this.bounds.bottom - padding
+                );
+
+                if (inBounds || attempts > 20) break;
+            } else {
+                break;
+            }
+            attempts++;
+        } while (attempts < 25);
 
         this.timerTotal = config.timer;
         this.timerRemaining = config.timer;

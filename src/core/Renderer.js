@@ -1,7 +1,7 @@
 import { THEMES, GAME } from '../config/constants.js';
 
 /**
- * Renderer - Canvas drawing with theme support
+ * Renderer - Canvas drawing with mobile-optimized layout
  */
 export class Renderer {
     constructor(canvas, physics, eventBus) {
@@ -10,13 +10,17 @@ export class Renderer {
         this.physics = physics;
         this.eventBus = eventBus;
 
+        // Layout zones (mobile-safe)
+        this.topMargin = 90;    // Title + HUD
+        this.bottomMargin = 130; // Button + hint
+
         // Center coordinates
         this.cx = 0;
         this.cy = 0;
 
         // Current theme
-        this.theme = THEMES.atomic;
-        this.currentThemeName = 'atomic';
+        this.theme = THEMES.space;
+        this.currentThemeName = 'space';
 
         // Background images
         this.backgrounds = {};
@@ -30,8 +34,13 @@ export class Renderer {
         this.target = null;
         this.targetPulse = 0;
 
-        // Timer ring
+        // Timer 
         this.timerProgress = 1;
+        this.levelTimerProgress = 1;
+
+        // Powerup
+        this.powerupCharges = 5;
+        this.showPowerup = false;
 
         // Particles
         this.particles = [];
@@ -57,12 +66,39 @@ export class Renderer {
     resize() {
         this.canvas.width = window.innerWidth;
         this.canvas.height = window.innerHeight;
+
+        // Calculate safe play area
+        const playAreaHeight = this.canvas.height - this.topMargin - this.bottomMargin;
+
+        // Center pivot in play area
         this.cx = this.canvas.width / 2;
-        this.cy = this.canvas.height / 3;
+        this.cy = this.topMargin + playAreaHeight * 0.25;
+
+        // Calculate max safe reach for pendulum
+        this.maxReach = Math.min(
+            (this.canvas.width / 2) - 40,
+            playAreaHeight * 0.6
+        );
+
+        // Update physics rod lengths to fit screen
+        if (this.physics) {
+            const rodLength = this.maxReach / 2.2;
+            this.physics.r1 = rodLength;
+            this.physics.r2 = rodLength;
+        }
     }
 
     getCenter() {
         return { x: this.cx, y: this.cy };
+    }
+
+    getPlayBounds() {
+        return {
+            left: -this.maxReach + 30,
+            right: this.maxReach - 30,
+            top: -30,
+            bottom: this.canvas.height - this.cy - this.bottomMargin - 40
+        };
     }
 
     setTheme(themeName) {
@@ -81,8 +117,35 @@ export class Renderer {
         this.timerProgress = progress;
     }
 
+    setLevelTimerProgress(progress) {
+        this.levelTimerProgress = progress;
+        // Update SVG ring in HTML
+        const ring = document.getElementById('timerRing');
+        if (ring) {
+            const offset = 283 * (1 - progress);
+            ring.style.strokeDashoffset = offset;
+
+            // Color based on progress
+            if (progress > 0.5) {
+                ring.style.stroke = '#00d9a0';
+            } else if (progress > 0.2) {
+                ring.style.stroke = '#facc15';
+            } else {
+                ring.style.stroke = '#ff6b6b';
+            }
+        }
+    }
+
     setChargeLevel(level) {
         this.chargeLevel = level;
+    }
+
+    setPowerupCharges(charges) {
+        this.powerupCharges = charges;
+    }
+
+    setShowPowerup(show) {
+        this.showPowerup = show;
     }
 
     clearTrail() {
@@ -90,11 +153,11 @@ export class Renderer {
     }
 
     addParticle(x, y, color) {
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 25; i++) {
             this.particles.push({
                 x, y,
-                vx: (Math.random() - 0.5) * 10,
-                vy: (Math.random() - 0.5) * 10,
+                vx: (Math.random() - 0.5) * 8,
+                vy: (Math.random() - 0.5) * 8,
                 life: 1.0,
                 color
             });
@@ -106,7 +169,7 @@ export class Renderer {
             const p = this.particles[i];
             p.x += p.vx;
             p.y += p.vy;
-            p.life -= 0.02;
+            p.life -= 0.025;
             if (p.life <= 0) {
                 this.particles.splice(i, 1);
             }
@@ -119,7 +182,6 @@ export class Renderer {
 
         // Draw background
         if (this.currentBackground) {
-            // Draw image covering canvas while maintaining aspect ratio
             const img = this.currentBackground;
             const scale = Math.max(
                 this.canvas.width / img.width,
@@ -131,7 +193,6 @@ export class Renderer {
             const y = (this.canvas.height - h) / 2;
             ctx.drawImage(img, x, y, w, h);
 
-            // Add slight overlay for better visibility
             ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
             ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         } else {
@@ -161,6 +222,11 @@ export class Renderer {
         // Draw pendulum
         this.drawPendulum(x1, y1, x2, y2, isDragging);
 
+        // Draw powerup button at pivot
+        if (this.showPowerup) {
+            this.drawPowerupButton();
+        }
+
         // Draw particles
         this.drawParticles();
 
@@ -172,15 +238,15 @@ export class Renderer {
     drawTarget() {
         const { ctx, target, theme } = this;
         this.targetPulse += 0.05;
-        const pulseSize = Math.sin(this.targetPulse) * 5;
+        const pulseSize = Math.sin(this.targetPulse) * 4;
 
-        // Timer ring
+        // Timer ring around target
         const timerColor = this.getTimerColor();
         ctx.beginPath();
-        ctx.arc(target.x, target.y, target.r + 8, -Math.PI / 2,
+        ctx.arc(target.x, target.y, target.r + 6, -Math.PI / 2,
             -Math.PI / 2 + (Math.PI * 2 * this.timerProgress));
         ctx.strokeStyle = timerColor;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.stroke();
 
@@ -193,22 +259,22 @@ export class Renderer {
 
         // Inner fill
         ctx.beginPath();
-        ctx.arc(target.x, target.y, target.r - 10, 0, Math.PI * 2);
+        ctx.arc(target.x, target.y, target.r - 8, 0, Math.PI * 2);
         ctx.fillStyle = `${theme.accent}33`;
         ctx.fill();
 
         // Text
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('HIT', target.x, target.y);
     }
 
     getTimerColor() {
-        if (this.timerProgress > 0.5) return '#4ade80'; // Green
-        if (this.timerProgress > 0.2) return '#facc15'; // Yellow
-        return '#ef4444'; // Red
+        if (this.timerProgress > 0.5) return '#4ade80';
+        if (this.timerProgress > 0.2) return '#facc15';
+        return '#ef4444';
     }
 
     drawTrail() {
@@ -227,11 +293,10 @@ export class Renderer {
 
     drawPendulum(x1, y1, x2, y2, isDragging) {
         const { ctx, theme, physics } = this;
-        const draggedBob = isDragging ? 1 : 0; // Simplified
 
         // Rods
         ctx.strokeStyle = theme.pendulum;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -246,9 +311,9 @@ export class Renderer {
         ctx.arc(x1, y1, bob1Radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Add glow when dragging
+        // Glow when dragging
         if (isDragging) {
-            ctx.shadowBlur = 20;
+            ctx.shadowBlur = 15;
             ctx.shadowColor = theme.accent;
             ctx.beginPath();
             ctx.arc(x1, y1, bob1Radius, 0, Math.PI * 2);
@@ -261,7 +326,7 @@ export class Renderer {
         const bob2Radius = physics.getEffectiveBallRadius(bob2BaseRadius);
 
         ctx.fillStyle = theme.bob;
-        ctx.shadowBlur = 15;
+        ctx.shadowBlur = 12;
         ctx.shadowColor = theme.glow;
         ctx.beginPath();
         ctx.arc(x2, y2, bob2Radius, 0, Math.PI * 2);
@@ -269,10 +334,40 @@ export class Renderer {
         ctx.shadowBlur = 0;
 
         // Pivot point
-        ctx.fillStyle = '#666';
+        ctx.fillStyle = '#555';
         ctx.beginPath();
-        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
         ctx.fill();
+    }
+
+    drawPowerupButton() {
+        const { ctx, theme } = this;
+        const radius = 22;
+        const hasCharges = this.powerupCharges > 0;
+
+        // Background
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = hasCharges ? 'rgba(0, 217, 160, 0.2)' : 'rgba(50, 50, 50, 0.5)';
+        ctx.fill();
+
+        // Border
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = hasCharges ? '#00d9a0' : '#444';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Icon
+        ctx.fillStyle = hasCharges ? '#00d9a0' : '#666';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', 0, -2);
+
+        // Charge count
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(this.powerupCharges.toString(), 0, 10);
     }
 
     drawParticles() {

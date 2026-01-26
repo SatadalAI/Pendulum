@@ -102,12 +102,17 @@ export class ScoreManager {
     onThrow() {
         if (this.throws !== Infinity) {
             this.throws--;
-            this.emitUpdate();
 
             if (this.throws <= 0) {
+                // Reset throws to level max instead of going negative
+                if (this.currentLevelConfig) {
+                    this.throws = this.currentLevelConfig.throws;
+                }
                 this.levelStreak = 0;
                 this.eventBus.emit(Events.STREAK_RESET, {});
             }
+
+            this.emitUpdate();
         }
     }
 

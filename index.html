@@ -7,28 +7,33 @@
     <meta name="theme-color" content="#050505">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="Pendulum Target Game - Physics-based mobile game">
+    <meta name="description" content="Pendulum Target Game">
 
     <title>Pendulum</title>
 
     <link rel="stylesheet" href="src/styles/styles.css">
     <link rel="manifest" href="manifest.json">
-
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
     <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 
 <body>
-    <!-- Game Title - Top -->
+    <!-- Title -->
     <div class="game-title">🎯 Pendulum</div>
 
-    <!-- Game Canvas -->
+    <!-- Canvas -->
     <canvas id="canvas"></canvas>
 
-    <!-- Bottom Controls -->
-    <div class="bottom-controls">
-        <button id="game-btn" class="game-btn">Start Game</button>
-        <p class="hint">Drag middle bob & flick to throw</p>
+    <!-- Bottom Control with Timer Ring -->
+    <div class="bottom-control">
+        <div class="timer-ring-container">
+            <svg class="timer-ring" viewBox="0 0 100 100">
+                <circle class="timer-bg" cx="50" cy="50" r="45" />
+                <circle class="timer-progress" id="timerRing" cx="50" cy="50" r="45" />
+            </svg>
+            <button id="game-btn" class="game-btn">Start</button>
+        </div>
+        <p class="hint">Drag & flick to throw</p>
     </div>
 
     <script type="module" src="src/main.js"></script>

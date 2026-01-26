@@ -19,86 +19,37 @@ body {
 canvas {
     display: block;
     cursor: grab;
+    position: absolute;
+    top: 0;
+    left: 0;
 }
 
 canvas:active {
     cursor: grabbing;
 }
 
-/* Game Title - Top Center */
+/* Title - Top Center */
 .game-title {
     position: absolute;
-    top: 15px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 1.4rem;
+    font-size: 1.2rem;
     font-weight: bold;
     color: #fff;
-    text-shadow: 0 0 20px rgba(0, 217, 160, 0.5);
+    text-shadow: 0 0 15px rgba(0, 217, 160, 0.4);
     z-index: 5;
     pointer-events: none;
 }
 
-/* Bottom Controls */
-.bottom-controls {
-    position: absolute;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 40px);
-    max-width: 300px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    z-index: 10;
-}
-
-/* Game Button */
-.game-btn {
-    width: 100%;
-    padding: 14px 20px;
-    border-radius: 12px;
-    border: none;
-    background: linear-gradient(135deg, #00d9a0, #00b894);
-    color: #000;
-    font-weight: bold;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 4px 20px rgba(0, 217, 160, 0.3);
-}
-
-.game-btn:hover {
-    transform: scale(1.02);
-    box-shadow: 0 6px 25px rgba(0, 217, 160, 0.4);
-}
-
-.game-btn:active {
-    transform: scale(0.98);
-}
-
-.game-btn.active {
-    background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
-    color: white;
-    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.3);
-}
-
-/* Hint Text */
-.hint {
-    font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.4);
-    text-align: center;
-}
-
-/* Game HUD - Below Title */
+/* HUD - Below Title */
 .game-hud {
     position: absolute;
-    top: 55px;
+    top: 45px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 8px;
+    gap: 6px;
     z-index: 10;
     opacity: 0;
     transition: opacity 0.3s;
@@ -110,32 +61,32 @@ canvas:active {
 }
 
 .stat-box {
-    background: rgba(0, 0, 0, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 6px 12px;
-    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 10px;
+    border-radius: 8px;
     text-align: center;
-    min-width: 50px;
-    backdrop-filter: blur(8px);
+    min-width: 42px;
+    backdrop-filter: blur(6px);
 }
 
 .stat-box.limited {
-    border-color: rgba(255, 152, 0, 0.5);
+    border-color: rgba(255, 152, 0, 0.4);
 }
 
 .stat-box.miss-box {
-    border-color: rgba(255, 68, 68, 0.4);
+    border-color: rgba(255, 68, 68, 0.3);
 }
 
 .stat-label {
-    font-size: 0.5rem;
-    color: rgba(255, 255, 255, 0.5);
-    letter-spacing: 0.5px;
+    font-size: 0.45rem;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.3px;
     text-transform: uppercase;
 }
 
 .stat-value {
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: bold;
     color: #fff;
 }
@@ -145,71 +96,92 @@ canvas:active {
     animation: pulse 0.6s infinite;
 }
 
-/* Level Timer Bar */
-.level-timer-bar {
+/* Bottom Control with Timer Ring */
+.bottom-control {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.1);
-    z-index: 10;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.level-timer-bar.active {
-    opacity: 1;
-}
-
-.level-timer-fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #00d9a0, #00b894);
-    transition: width 0.5s;
-}
-
-/* Powerup Button - Left side */
-.powerup-btn {
-    position: absolute;
-    bottom: 100px;
-    left: 20px;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    background: rgba(20, 20, 20, 0.9);
-    color: rgba(255, 255, 255, 0.3);
-    font-size: 1.3rem;
-    cursor: pointer;
-    z-index: 10;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: all 0.3s;
-    pointer-events: none;
-    backdrop-filter: blur(8px);
+    gap: 8px;
+    z-index: 10;
 }
 
-.powerup-btn.active {
-    opacity: 0.4;
-    pointer-events: none;
+.timer-ring-container {
+    position: relative;
+    width: 90px;
+    height: 90px;
 }
 
-.powerup-btn.active.has-charges {
-    opacity: 1;
-    pointer-events: auto;
-    border-color: #00d9a0;
-    color: #00d9a0;
-    box-shadow: 0 0 25px rgba(0, 217, 160, 0.4);
+.timer-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
 }
 
-.powerup-btn #powerupCharges {
-    font-size: 0.7rem;
-    margin-top: 2px;
+.timer-ring .timer-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 4;
+}
+
+.timer-ring .timer-progress {
+    fill: none;
+    stroke: #00d9a0;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 283;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.5s, stroke 0.3s;
+}
+
+/* Button inside ring */
+.game-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #00d9a0, #00b894);
+    color: #000;
     font-weight: bold;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(0, 217, 160, 0.3);
+}
+
+.game-btn:hover {
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.game-btn:active {
+    transform: translate(-50%, -50%) scale(0.95);
+}
+
+.game-btn.active {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+    color: white;
+    box-shadow: 0 4px 20px rgba(255, 107, 107, 0.3);
+}
+
+.hint {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.35);
+    text-align: center;
+}
+
+/* Powerup Button - Rendered on canvas now */
+.powerup-btn {
+    display: none;
 }
 
 /* Game Overlay */
@@ -233,27 +205,27 @@ canvas:active {
 
 .overlay-content {
     text-align: center;
-    padding: 30px;
+    padding: 25px;
     max-width: 90%;
 }
 
 .overlay-content h1 {
-    font-size: 2rem;
-    margin-bottom: 12px;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
     color: #fff;
 }
 
 .overlay-content p {
-    font-size: 1rem;
+    font-size: 0.95rem;
     color: rgba(255, 255, 255, 0.6);
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 .restart-btn {
-    padding: 16px 50px;
+    padding: 14px 45px;
     font-size: 1rem;
     border: none;
-    border-radius: 12px;
+    border-radius: 25px;
     background: linear-gradient(135deg, #00d9a0, #00b894);
     color: #000;
     font-weight: bold;
@@ -264,6 +236,11 @@ canvas:active {
 
 .restart-btn:hover {
     transform: scale(1.05);
+}
+
+/* Level timer bar - hidden, using ring now */
+.level-timer-bar {
+    display: none;
 }
 
 /* Animations */
@@ -281,41 +258,38 @@ canvas:active {
     }
 }
 
-/* Hide old elements */
-.control-panel,
-.charge-bar {
-    display: none;
-}
-
-/* Desktop adjustments */
+/* Desktop */
 @media (min-width: 601px) {
     .game-title {
-        font-size: 1.6rem;
-        top: 20px;
-    }
-
-    .bottom-controls {
-        bottom: 35px;
-        max-width: 280px;
+        font-size: 1.4rem;
+        top: 15px;
     }
 
     .game-hud {
-        top: 60px;
-        gap: 10px;
+        top: 50px;
+        gap: 8px;
     }
 
     .stat-box {
-        padding: 8px 16px;
+        padding: 6px 14px;
     }
 
     .stat-value {
-        font-size: 1.1rem;
+        font-size: 1rem;
     }
 
-    .powerup-btn {
-        width: 70px;
-        height: 70px;
-        left: 30px;
-        bottom: 120px;
+    .timer-ring-container {
+        width: 100px;
+        height: 100px;
+    }
+
+    .game-btn {
+        width: 80px;
+        height: 80px;
+        font-size: 0.9rem;
+    }
+
+    .bottom-control {
+        bottom: 30px;
     }
 }

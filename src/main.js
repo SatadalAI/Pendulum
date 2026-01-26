@@ -36,6 +36,7 @@ class PendulumGame {
 
         this.setupUI();
         this.setupEventHandlers();
+        this.updateBounds();
     }
 
     setupUI() {
@@ -45,6 +46,7 @@ class PendulumGame {
         window.addEventListener('resize', () => {
             const newCenter = this.renderer.getCenter();
             this.input.setCenter(newCenter.x, newCenter.y);
+            this.updateBounds();
         });
 
         const gameBtn = document.getElementById('game-btn');
@@ -52,7 +54,7 @@ class PendulumGame {
         gameBtn.addEventListener('click', () => {
             if (this.levelManager.isGameActive) {
                 this.stopGame();
-                gameBtn.textContent = 'Start Game';
+                gameBtn.textContent = 'Start';
                 gameBtn.classList.remove('active');
             } else {
                 this.startGame();
@@ -66,6 +68,26 @@ class PendulumGame {
             document.getElementById('game-btn').textContent = 'Stop';
             document.getElementById('game-btn').classList.add('active');
         });
+
+        // Powerup click on canvas (pivot area)
+        this.canvas.addEventListener('click', (e) => {
+            if (!this.levelManager.isGameActive) return;
+
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left - this.renderer.cx;
+            const y = e.clientY - rect.top - this.renderer.cy;
+            const dist = Math.sqrt(x * x + y * y);
+
+            // Click within powerup button radius
+            if (dist < 25) {
+                this.eventBus.emit(Events.POWERUP_USE, {});
+            }
+        });
+    }
+
+    updateBounds() {
+        const bounds = this.renderer.getPlayBounds();
+        this.levelManager.setBounds(bounds);
     }
 
     setupEventHandlers() {
@@ -92,15 +114,25 @@ class PendulumGame {
             this.scoreManager.setThrowsForLevel(data.config);
         });
 
+        this.eventBus.on(Events.SCORE_UPDATE, (data) => {
+            this.renderer.setPowerupCharges(data.powerupCharges);
+        });
+
+        this.eventBus.on(Events.GAME_START, () => {
+            this.renderer.setShowPowerup(true);
+        });
+
         this.eventBus.on(Events.GAME_OVER, () => {
             this.levelManager.stopGame();
-            document.getElementById('game-btn').textContent = 'Start Game';
+            this.renderer.setShowPowerup(false);
+            document.getElementById('game-btn').textContent = 'Start';
             document.getElementById('game-btn').classList.remove('active');
         });
 
         this.eventBus.on(Events.GAME_VICTORY, () => {
             this.levelManager.stopGame();
-            document.getElementById('game-btn').textContent = 'Start Game';
+            this.renderer.setShowPowerup(false);
+            document.getElementById('game-btn').textContent = 'Start';
             document.getElementById('game-btn').classList.remove('active');
         });
 
@@ -110,6 +142,7 @@ class PendulumGame {
     }
 
     startGame() {
+        this.updateBounds();
         this.levelManager.startGame();
         const config = this.levelManager.getLevelConfig();
         this.themeManager.setTheme(config.theme);
@@ -119,6 +152,7 @@ class PendulumGame {
     stopGame() {
         this.levelManager.stopGame();
         this.physics.ballSizeMultiplier = 1.0;
+        this.renderer.setShowPowerup(false);
     }
 
     update(deltaTime) {
@@ -127,9 +161,7 @@ class PendulumGame {
 
         this.renderer.setTarget(this.levelManager.getTarget());
         this.renderer.setTimerProgress(this.levelManager.getTimerProgress());
-        this.renderer.setChargeLevel(this.input.getChargeLevel());
-
-        this.hud.updateLevelTimer(this.levelManager.getLevelTimeProgress());
+        this.renderer.setLevelTimerProgress(this.levelManager.getLevelTimeProgress());
 
         if (!this.input.isDraggingBob()) {
             const { x2, y2 } = this.physics.getBobPositions();

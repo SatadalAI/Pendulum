@@ -1,7 +1,7 @@
 import { Events } from '../core/EventBus.js';
 
 /**
- * HUD - Heads Up Display for game stats with powerup button and miss counter
+ * HUD - Heads Up Display with timer ring integration
  */
 export class HUD {
     constructor(eventBus) {
@@ -20,7 +20,7 @@ export class HUD {
         hud.className = 'game-hud';
         hud.innerHTML = `
             <div class="stat-box">
-                <div class="stat-label">LEVEL</div>
+                <div class="stat-label">LVL</div>
                 <div class="stat-value" id="levelVal">1</div>
             </div>
             <div class="stat-box">
@@ -38,28 +38,7 @@ export class HUD {
         `;
         document.body.appendChild(hud);
 
-        // Powerup button
-        const powerupBtn = document.createElement('button');
-        powerupBtn.id = 'powerup-btn';
-        powerupBtn.className = 'powerup-btn';
-        powerupBtn.innerHTML = `<span id="powerupIcon">⚡</span><span id="powerupCharges">5</span>`;
-        document.body.appendChild(powerupBtn);
-
-        // Charge indicator
-        const chargeBar = document.createElement('div');
-        chargeBar.id = 'charge-bar';
-        chargeBar.className = 'charge-bar';
-        chargeBar.innerHTML = `<div class="charge-fill" id="chargeFill"></div>`;
-        document.body.appendChild(chargeBar);
-
-        // Level timer bar (5 min countdown)
-        const levelTimerBar = document.createElement('div');
-        levelTimerBar.id = 'level-timer-bar';
-        levelTimerBar.className = 'level-timer-bar';
-        levelTimerBar.innerHTML = `<div class="level-timer-fill" id="levelTimerFill"></div>`;
-        document.body.appendChild(levelTimerBar);
-
-        // Game over / Victory overlay
+        // Game over overlay
         const overlay = document.createElement('div');
         overlay.id = 'game-overlay';
         overlay.className = 'game-overlay hidden';
@@ -79,22 +58,12 @@ export class HUD {
             throws: document.getElementById('throwsVal'),
             throwsBox: document.getElementById('throwsBox'),
             miss: document.getElementById('missVal'),
-            powerupBtn: powerupBtn,
-            powerupCharges: document.getElementById('powerupCharges'),
-            chargeFill: document.getElementById('chargeFill'),
-            chargeBar: chargeBar,
-            levelTimerFill: document.getElementById('levelTimerFill'),
-            levelTimerBar: levelTimerBar,
+            timerRing: document.getElementById('timerRing'),
             overlay: overlay,
             overlayTitle: document.getElementById('overlayTitle'),
             overlayMessage: document.getElementById('overlayMessage'),
             restartBtn: document.getElementById('restartBtn')
         };
-
-        // Powerup button click
-        powerupBtn.addEventListener('click', () => {
-            this.eventBus.emit(Events.POWERUP_USE, {});
-        });
     }
 
     setupListeners() {
@@ -102,25 +71,29 @@ export class HUD {
             this.updateStreak(data.levelStreak);
             this.updateThrows(data.throws);
             this.updateMisses(data.consecutiveMisses);
-            this.updatePowerupCharges(data.powerupCharges);
         });
 
         this.eventBus.on(Events.LEVEL_UP, (data) => {
             this.updateLevel(data.level);
+            this.vibrate(50); // Short vibrate on level up
         });
 
-        this.eventBus.on(Events.DRAG_MOVE, (data) => {
-            this.updateChargeBar(data.chargeLevel || 0);
+        this.eventBus.on(Events.TARGET_HIT, () => {
+            this.vibrate(30); // Quick feedback on hit
         });
 
-        this.eventBus.on(Events.DRAG_END, () => {
-            this.updateChargeBar(0);
+        this.eventBus.on(Events.TARGET_MISS, () => {
+            this.vibrate([50, 30, 50]); // Double pulse on miss
         });
 
         this.eventBus.on(Events.GAME_START, () => {
             this.show();
             this.hideOverlay();
+            // Reset all HUD values
+            this.updateLevel(1);
+            this.updateStreak(0);
             this.updateMisses(0);
+            this.updateThrows(Infinity);
         });
 
         this.eventBus.on(Events.GAME_STOP, () => this.hide());
@@ -128,11 +101,19 @@ export class HUD {
         this.eventBus.on(Events.GAME_OVER, (data) => {
             const message = data.message || `Final Streak: ${data.finalStreak}`;
             this.showOverlay('GAME OVER', message);
+            this.vibrate([100, 50, 100, 50, 100]); // Strong vibration on game over
         });
 
         this.eventBus.on(Events.GAME_VICTORY, () => {
             this.showOverlay('🎉 VICTORY! 🎉', 'You completed all levels!');
+            this.vibrate([50, 30, 50, 30, 50, 30, 100]); // Celebration pattern
         });
+    }
+
+    vibrate(pattern) {
+        if (navigator.vibrate) {
+            navigator.vibrate(pattern);
+        }
     }
 
     updateLevel(level) {
@@ -167,31 +148,8 @@ export class HUD {
         }
     }
 
-    updatePowerupCharges(charges) {
-        this.elements.powerupCharges.textContent = charges;
-        this.elements.powerupBtn.classList.toggle('has-charges', charges > 0);
-    }
-
-    updateChargeBar(level) {
-        if (level > 0) {
-            this.elements.chargeBar.classList.add('visible');
-            this.elements.chargeFill.style.width = `${level * 100}%`;
-        } else {
-            this.elements.chargeBar.classList.remove('visible');
-        }
-    }
-
     updateLevelTimer(progress) {
-        this.elements.levelTimerFill.style.width = `${progress * 100}%`;
-
-        // Color based on time remaining
-        if (progress > 0.5) {
-            this.elements.levelTimerFill.style.backgroundColor = '#4ade80';
-        } else if (progress > 0.2) {
-            this.elements.levelTimerFill.style.backgroundColor = '#facc15';
-        } else {
-            this.elements.levelTimerFill.style.backgroundColor = '#ef4444';
-        }
+        // Update SVG ring via Renderer
     }
 
     showOverlay(title, message) {
@@ -207,15 +165,11 @@ export class HUD {
     show() {
         this.isActive = true;
         this.elements.hud.classList.add('active');
-        this.elements.powerupBtn.classList.add('active');
-        this.elements.levelTimerBar.classList.add('active');
     }
 
     hide() {
         this.isActive = false;
         this.elements.hud.classList.remove('active');
-        this.elements.powerupBtn.classList.remove('active');
-        this.elements.levelTimerBar.classList.remove('active');
     }
 
     getRestartButton() {
