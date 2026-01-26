@@ -67,22 +67,24 @@ export class Renderer {
         this.canvas.width = window.innerWidth;
         this.canvas.height = window.innerHeight;
 
-        // Calculate safe play area
-        const playAreaHeight = this.canvas.height - this.topMargin - this.bottomMargin;
+        // Smaller margins for more play area
+        const topMargin = 85;
+        const bottomMargin = 110;
+        const playAreaHeight = this.canvas.height - topMargin - bottomMargin;
 
         // Center pivot in play area
         this.cx = this.canvas.width / 2;
-        this.cy = this.topMargin + playAreaHeight * 0.25;
+        this.cy = topMargin + playAreaHeight * 0.2;
 
-        // Calculate max safe reach for pendulum
+        // Use more screen width - only 15px padding from edges
         this.maxReach = Math.min(
-            (this.canvas.width / 2) - 40,
-            playAreaHeight * 0.6
+            (this.canvas.width / 2) - 15,
+            playAreaHeight * 0.7
         );
 
         // Update physics rod lengths to fit screen
         if (this.physics) {
-            const rodLength = this.maxReach / 2.2;
+            const rodLength = this.maxReach / 2.1;
             this.physics.r1 = rodLength;
             this.physics.r2 = rodLength;
         }

@@ -33,6 +33,7 @@ class PendulumGame {
 
         this.lastTime = 0;
         this.isRunning = false;
+        this.isPaused = false;
 
         this.setupUI();
         this.setupEventHandlers();
@@ -139,6 +140,15 @@ class PendulumGame {
         this.eventBus.on(Events.DRAG_START, () => {
             this.renderer.clearTrail();
         });
+
+        // Pause/Resume for level up
+        this.eventBus.on('game:pause', () => {
+            this.isPaused = true;
+        });
+
+        this.eventBus.on('game:resume', () => {
+            this.isPaused = false;
+        });
     }
 
     startGame() {
@@ -156,6 +166,12 @@ class PendulumGame {
     }
 
     update(deltaTime) {
+        // Skip physics and game updates when paused (level up screen)
+        if (this.isPaused) {
+            this.renderer.setTarget(this.levelManager.getTarget());
+            return;
+        }
+
         this.physics.update(deltaTime);
         this.levelManager.update(deltaTime);
 

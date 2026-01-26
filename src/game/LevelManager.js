@@ -137,9 +137,13 @@ export class LevelManager {
         if (this.currentLevel < LEVELS.length) {
             this.currentLevel++;
             this.resetEffectState();
-            this.physics.ballSizeMultiplier = 1.0; // Reset ice melting
+            this.physics.ballSizeMultiplier = 1.0;
+            const config = this.getLevelConfig();
             this.applyLevelSettings();
-            this.eventBus.emit(Events.LEVEL_UP, { level: this.currentLevel });
+            this.eventBus.emit(Events.LEVEL_UP, {
+                level: this.currentLevel,
+                effectDesc: config.effectDesc
+            });
             this.spawnTarget();
         } else {
             this.eventBus.emit(Events.GAME_VICTORY, {});

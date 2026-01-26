@@ -103,7 +103,7 @@ export const THEMES = {
 };
 
 export const GAME = {
-    TARGET_RADIUS: 30,
+    TARGET_RADIUS: 20,          // Smaller target (was 30)
     BOB_BASE_RADIUS: 10,
     STREAK_TO_LEVEL_UP: 10,
     MAX_CONSECUTIVE_MISSES: 3,
